@@ -1,45 +1,66 @@
 pipeline {
     agent any
+
     environment {
-        DOCKERHUB_CRED = credentials('dockerhub-credentials-id')
-        IMAGE_NAME_DEV = "rishi9886/dev"
-        IMAGE_NAME_PROD = "rishi9886/prod"
+        DEV_REGISTRY = "rishi9886/dev"
+        PROD_REGISTRY = "rishi9886/prod"
+        IMAGE_NAME = "react-app"
+        IMAGE_TAG = "latest"
     }
+
     stages {
         stage('Checkout') {
             steps {
-                git branch: "dev", url: 'https://github.com/RISHI9886/devops-build.git'
+                git url: 'https://github.com/RISHI9886/devops-build.git',
+                    branch: "dev"
             }
         }
+
         stage('Build Docker Image') {
             steps {
-                script {
-                    sh "docker build -t react-app:latest ."
-                }
+                sh 'chmod +x build.sh'
+                sh './build.sh'
             }
         }
-        stage('Push to Docker Hub') {
+
+        stage('Push to DockerHub') {
             steps {
                 script {
-                    if (env.BRANCH_NAME == 'dev') {
-                        sh "docker tag react-app:latest ${IMAGE_NAME_DEV}:latest"
-                        sh "docker login -u ${DOCKERHUB_CRED_USR} -p ${DOCKERHUB_CRED_PSW}"
-                        sh "docker push ${IMAGE_NAME_DEV}:latest"
-                    } else if (env.BRANCH_NAME == 'main') {
-                        sh "docker tag react-app:latest ${IMAGE_NAME_PROD}:latest"
-                        sh "docker login -u ${DOCKERHUB_CRED_USR} -p ${DOCKERHUB_CRED_PSW}"
-                        sh "docker push ${IMAGE_NAME_PROD}:latest"
+                    withCredentials([usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )]) {
+                        sh "echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin"
+
+                        if (env.BRANCH_NAME == 'dev') {
+                            sh "docker tag react-static-app:latest $DEV_REGISTRY:$IMAGE_TAG"
+                            sh "docker push $DEV_REGISTRY:$IMAGE_TAG"
+                        } else if (env.BRANCH_NAME == 'main') {
+                            sh "docker tag react-static-app:latest $PROD_REGISTRY:$IMAGE_TAG"
+                            sh "docker push $PROD_REGISTRY:$IMAGE_TAG"
+                        } else {
+                            echo "Branch is neither dev nor master. Skipping Docker push."
+                        }
                     }
                 }
             }
         }
+
         stage('Deploy') {
             steps {
-                script {
-                    sh "./deploy.sh"
-                }
+                sh 'chmod +x deploy.sh'
+                sh './deploy.sh'
             }
         }
     }
-}
 
+    post {
+        success {
+            echo "✅ Deployment completed successfully for branch main!"
+        }
+        failure {
+            echo "❌ Pipeline failed. Check logs."
+        }
+    }
+}

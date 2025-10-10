@@ -1,0 +1,5 @@
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+.dockerignore
+# Dockerfile can be kept in Git, so usually not ignored
