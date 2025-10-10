@@ -10,6 +10,7 @@ PROD_IMAGE="rishi9886/prod:$BRANCH"
 # Stop previous container
 echo "Stopping old container if exists..."
 docker-compose down || true
+docker-compose up -d
 
 # Update docker-compose.yml dynamically
 if [ "$BRANCH" == "dev" ]; then
