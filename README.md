@@ -1,4 +1,45 @@
-<img width="1536" height="1024" alt="ChatGPT Image Oct 10, 2025, 09_59_36 PM" src="https://github.com/user-attachments/assets/89a9a7eb-071c-4ef6-afbf-d2a4d0a3f9e4" />
+Project Workflow Diagram
+
+             ┌──────────────────────────┐
+             │  Developer (Local Server)│
+             │  • Write Code            │
+             │  • Push to GitHub        │
+             │  • Build Docker Image    │
+             │  • Push to DockerHub     │
+             └────────────┬─────────────┘
+                          │
+                          │ Git Push (Dev / Master)
+                          ▼
+              ┌──────────────────────────┐
+              │        Jenkins CI/CD     │
+              │  • Auto Trigger via Git  │
+              │  • Build Docker Image    │
+              │  • Push to DockerHub     │
+              │  • Deploy to EC2         │
+              └────────────┬─────────────┘
+                          │
+                          ▼
+          ┌────────────────────────────────┐
+          │      AWS EC2 (Production)      │
+          │  • Pull Docker Image (Prod)    │
+          │  • Run React App (Port 80)     │
+          │  • Node Exporter for metrics   │
+          └────────────┬───────────────────┘
+                          │
+                          ▼
+     ┌────────────────────────────────────────────────┐
+     │       Monitoring & Visualization Stack          │
+     │  ┌────────────────────────┐   ┌──────────────┐ │
+     │  │ Prometheus              │ ← │ Node Exporter│ │
+     │  │ - Scrapes Metrics       │   │(EC2 metrics) │ │
+     │  ├────────────────────────┤   ├──────────────┤ │
+     │  │ Alertmanager            │ → Sends Alerts   │ │
+     │  ├────────────────────────┤   ┌──────────────┐ │
+     │  │ Grafana                │ ← │ Prometheus DB│ │
+     │  │ - Visual Dashboards    │   │ App Metrics  │ │
+     │  └────────────────────────┘   └──────────────┘ │
+     └────────────────────────────────────────────────┘
+
 
 
 <img width="2560" height="1413" alt="18" src="https://github.com/user-attachments/assets/22dcaddb-521c-4ac4-b86a-a922a0351d17" />
